@@ -4,13 +4,64 @@
         "title": "",
         "title_scale": 1
     },
-    "leds": {
-        "brightness": 0.6,
-        "starting animation": "default",
+    "leds": "default",
+    "macros": [
+        {
+            "0": {
+                "led": ""
+            },
+            "1": {
+                "led": ""
+            },
+            "2": {
+                "led": ""
+            },
+            "3": {
+                "led": ""
+            },
+            "4": {
+                "led": ""
+            },
+            "5": {
+                "cmd": "lock"
+            },
+            "6": {
+                "cmd": "display 1"
+            },
+            "7": {
+                "cmd": "display 2"
+            },
+            "8": {
+                "cmd": "display 3"
+            },
+            "9": {
+                "cmd": "display 4"
+            },
+            "10": {
+                "cmd": "display 5"
+            },
+            "11": {
+                "cmd": "display 6"
+            }
+        },
+        {
+            "0": {
+                "cmd": "toggle leds"
+            },
+            "+": {
+                "cmd": "unlock pad"
+            },
+            "-": {
+                "cmd": "lock pad"
+            }
+        }
+    ],
+    "library": {
         "animations": {
             "default": {
+                "brightness": 0.6,
                 "type": "solid",
-                "color": "teal"
+                "color": "white"
             },
             "waves": {
                 "type": "rainbow comet",
@@ -33,124 +84,119 @@
                 "color": "cyan",
                 "min intensity": 0.4
             }
-        }
-    },
-    "macros": {
-        "0": {
-            "key": "MUTE",
-            "message": "f{volume_mute}"
         },
-
-        "1": {
-            "key": "PLAY_PAUSE",
-            "message": "f{play} f{pause}"
-        },
-
-        "2": {
-
-            "key": "F4",
-            "mods": [
-                "CONTROL",
-                "SHIFT"
-            ],
-            "message": "f{music}"
-        },
-
-        "3": {
-            "key": "SCAN_PREVIOUS_TRACK",
-            "message": "f{fast_backward}"
-        },
-
-        "4": {
-            "key": "SCAN_NEXT_TRACK",
-            "message": "f{fast_forward}"
-        },
-
-        "5": {
-            "key": "COFFEE",
-            "message": "f{coffee}/f{lock}"
-        },
-
-        "6": {
-            "key": "F1",
-            "mods": [
-                "CONTROL",
-                "SHIFT"
-            ],
-            "message": "f{desktop} 1 / 4"
-        },
-
-        "7": {
-            "key": "F2",
-            "mods": [
-                "CONTROL",
-                "SHIFT"
-            ],
-            "message": "f{desktop} 2"
-        },
-
-        "8": {
-            "key": "F3",
-            "mods": [
-                "CONTROL",
-                "SHIFT"
-            ],
-            "message": "f{desktop} 3"
-        },
-
-        "9": {
-            "key": "H",
-            "mods": [
-                "CONTROL",
-                "SHIFT"
-            ],
-            "message": "f{headphones}"
-        },
-
-        "10": {
-            "key": "S",
-            "mods": [
-                "CONTROL",
-                "ALT"
-            ],
-            "message": "f{volume off}"
-        },
-
-        "11": {
-            "key": "CALC",
-            "message": "f{calculator}"
-        },
-
-        "+": {
-            "key": "VOLUME_INCREMENT",
-            "message": "f{volume up}"
-        },
-
-        "-": {
-            "key": "VOLUME_DECREMENT",
-            "message": "f{volume down}"
-        }
-    },
-
-    "modified_macros": {
-        "0": {
-            "state": {
-                "led": "toggle",
-                "lock": "toggle"
+        "commands": {
+            "mute": {
+                "key": "MUTE",
+                "message": "f{volume_mute}"
             },
-            "message": "f{sun}"
-        },
-        "+": {
-            "state": {
-                "lock": "unlock"
+            "play/pause": {
+                "key": "PLAY_PAUSE",
+                "message": "f{play} f{pause}"
             },
-            "message": "f{unlock}"
-        },
-        "-": {
-            "state": {
-                "lock": "lock"
+            "music": {
+                "key": "F4",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{music}"
             },
-            "message": "f{lock}"
+            "previous track": {
+                "key": "SCAN_PREVIOUS_TRACK",
+                "message": "f{fast_backward}"
+            },
+            "next track": {
+                "key": "SCAN_NEXT_TRACK",
+                "message": "f{fast_forward}"
+            },
+            "lock": {
+                "key": "COFFEE",
+                "message": "f{coffee}/f{lock}"
+            },
+            "display 1": {
+                "key": "F1",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 1"
+            },
+            "display 2": {
+                "key": "F2",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 2"
+            },
+            "display 3": {
+                "key": "F3",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 3"
+            },
+            "display 4": {
+                "key": "F4",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 4"
+            },
+            "display 5": {
+                "key": "F5",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 5"
+            },
+            "display 6": {
+                "key": "F5",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{desktop} 5"
+            },
+            "headphones": {
+                "key": "H",
+                "mods": [
+                    "CONTROL",
+                    "SHIFT"
+                ],
+                "message": "f{headphones}"
+            },
+            "volume up": {
+                "key": "VOLUME_INCREMENT",
+                "message": "f{volume up}"
+            },
+            "volume down": {
+                "key": "VOLUME_DECREMENT",
+                "message": "f{volume down}"
+            },
+            "toggle leds": {
+                "state": {
+                    "led": "toggle",
+                    "lock": "toggle"
+                },
+                "message": "f{sun}"
+            },
+            "unlock pad": {
+                "state": {
+                    "lock": "unlock"
+                },
+                "message": "f{unlock}"
+            },
+            "lock pad": {
+                "state": {
+                    "lock": "lock"
+                },
+                "message": "f{lock}"
+            }
         }
     }
 }

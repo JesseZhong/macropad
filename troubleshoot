@@ -1,0 +1,5 @@
+'USB Busy'
+  Try different USB cable.
+
+'[Error]Error: Error: Permission denied, cannot open /dev/ttyACM0'
+  Add current user to port group with `sudo adduser $USER $(stat --format="%G" /dev/ttyACM0 )`

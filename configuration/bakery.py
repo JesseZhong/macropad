@@ -6,6 +6,14 @@ import re
 
 class Bakery:
 
+    preserved_keys = [
+        'orientation',
+        'display',
+        'macros',
+        'leds'
+    ]
+
+
     def __init__(
         self,
         input_config: str,
@@ -14,8 +22,11 @@ class Bakery:
         self.input = input_config
         self.output = output_dir
 
+
     def bake(self):
-        """"""
+        """
+        Map and inline only the necessary settings for the final config and minify.
+        """
         [
             name,
             ext
@@ -29,7 +40,7 @@ class Bakery:
 
         if result:
             with open(outpath, 'w') as f:
-                self.write_minified(f, result)
+                self.write_minified(f, self.tree_shake(self.bake_settings(loads(result))))
                 print(f'Baked {self.input}. Output: {outpath}')
 
 
@@ -37,6 +48,9 @@ class Bakery:
         self,
         text: str
     ):
+        """
+        Map glyph terms to character codes and inline. 
+        """
         def key_replace(
             match: re.Match
         ):
@@ -47,18 +61,68 @@ class Bakery:
 
             return GLYPH_KEYS[key] if key in GLYPH_KEYS else ''
 
+        # ex. f{desktop}
         return re.sub(
             r'f{([a-zA-Z0-9 ]+)}',
             key_replace,
             text
         )
 
+
+    def bake_settings(
+        self,
+        data
+    ):
+        """
+        Replace and inline any LED animation
+        or command keys with their actual settings.
+        """
+        leds = data['leds']
+        macros = data['macros'] if 'macros' in data else {}
+        library = data['library'] if 'library' in data else {}
+        commands = library['commands'] if 'commands' in library else {}
+        animations = library['animations'] if 'animations' in library else {}
+
+        if isinstance(leds, str) and leds in animations:
+            data['leds'] = animations[leds]
+
+        for layer in macros:
+            for macro in layer.values():
+                if 'led' in macro:
+                    led = macro['led']
+                    if isinstance(led, str) and led in animations:
+                        macro['led'] = animations[led]
+
+                if 'cmd' in macro:
+                    command = macro['cmd']
+                    if isinstance(command, str) and command in commands:
+                        macro['cmd'] = commands[command]
+
+        return data
+
+
+    def tree_shake(
+        self,
+        data
+    ):
+        """
+        Filter out keys that are not required for the final config, like 'library'.
+        """
+        return {
+            k: data[k]
+            for k in self.preserved_keys
+            if k in data
+        }
+
+
     def write_minified(
         self,
         fobject,
-        text: str
+        data
     ):
-        data = loads(text)
+        """
+        Remove any white spaces and newlines and writ to file.
+        """
         dump(data,
             fobject,
             separators=(',', ':')
