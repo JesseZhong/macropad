@@ -22,4 +22,3 @@ while True:
     # print(mem_free())
         
     sleep(REFRESH_INTERVAL)
-

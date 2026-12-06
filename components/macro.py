@@ -1,5 +1,5 @@
 try:
-    from typing import Dict, List, Callable
+    from typing import Dict, List, Callable, Any
 except ImportError:
     pass
 
@@ -39,7 +39,7 @@ class Macro:
             macroTypes = {
                 Keycode: macropad.keyboard,
 
-                # Adafruit definited consumer control key.
+                # Adafruit defined consumer control key.
                 ConsumerControlCode: macropad.consumer_control,
 
                 # Auxiliary list of supported keys.
@@ -158,7 +158,6 @@ class Macro:
             change macropad state,
             and/or display a message if available.
         """
-        
         if hasattr(self, 'send_keys'):
             self.send_keys(None)
 
@@ -176,8 +175,7 @@ class Macros:
 
     def __init__(
         self,
-        data: Dict[str, Macro],
-        modified_data: Dict[str, Macro],
+        data: List[Dict[str, Any]],
         macropad: MacroPad,
         display: Display,
         controller: Controller
@@ -192,26 +190,23 @@ class Macros:
             macropad : MacroPad
                 Macro pad object used to handle user inputs and execute macros.
         """
+        self.display = display
+        self.current_layer = 0
 
-        # Import macros.
-        self.macros: Dict[str, Macro] = self.process_data(
-            data,
-            macropad,
-            display,
-            controller
-        )
+        # Import macros per layer.
+        self.layers: List[Dict[str, Macro]] = [];
+        for macros in data:
+            self.layers.append(self.process_data(
+                macros,
+                macropad,
+                display,
+                controller
+            ))
 
-        # Import modified macros.
-        self.modified_macros: Dict[str, Macro] = self.process_data(
-            modified_data,
-            macropad,
-            display,
-            controller
-        )
 
     def process_data(
         self,
-        data: Dict[str, Macro],
+        data: Dict[str, Any],
         macropad: MacroPad,
         display: Display,
         controller: Controller
@@ -220,28 +215,45 @@ class Macros:
 
         if data:
             for macro_key, macro_config in data.items():
-                result[macro_key] = Macro(
-                    macro_key,
-                    macropad,
-                    macro_config,
-                    display,
-                    controller
-                )
+                if 'cmd' in macro_config:
+                    result[macro_key] = Macro(
+                        macro_key,
+                        macropad,
+                        macro_config['cmd'],
+                        display,
+                        controller
+                    )
 
         return result
 
 
     def execute(
         self,
-        key: str,
-        modified: bool
+        key: str
     ):
         """
             Check if a key has a defined macro for it.
             Execute the macro if it does.
         """
-        if modified and key in self.modified_macros:
-            self.modified_macros[key].execute()
+        if len(self.layers):
+            macros = self.layers[self.current_layer]
 
-        elif not modified and key in self.macros:
-            self.macros[key].execute()
+            if key in macros:
+                macros[key].execute()
+
+
+    def change_layer(
+        self,
+        next: bool
+    ):
+        """
+            Increment the current layer up or down depending on `next`.
+        """
+        self.current_layer = max(
+            0,
+            min(
+                len(self.layers) - 1,
+                self.current_layer + (1 if next else - 1)
+            )
+        )
+        self.display.write(f'Layer {self.current_layer}')

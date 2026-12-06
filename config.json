@@ -26,22 +26,22 @@
                 "cmd": "lock"
             },
             "6": {
-                "cmd": "display 1"
-            },
-            "7": {
-                "cmd": "display 2"
-            },
-            "8": {
-                "cmd": "display 3"
-            },
-            "9": {
                 "cmd": "display 4"
             },
-            "10": {
+            "7": {
                 "cmd": "display 5"
             },
-            "11": {
+            "8": {
                 "cmd": "display 6"
+            },
+            "9": {
+                "cmd": "display 1"
+            },
+            "10": {
+                "cmd": "display 2"
+            },
+            "11": {
+                "cmd": "display 3"
             }
         },
         {

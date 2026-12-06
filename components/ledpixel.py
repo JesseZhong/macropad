@@ -1,5 +1,5 @@
 try:
-    from typing import Dict, Tuple, Any, Callable
+    from typing import Dict, Any, Callable
 except ImportError:
     pass
 

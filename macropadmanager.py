@@ -52,7 +52,6 @@ class MacroPadManager:
                 # Load macros.
                 self.macros = Macros(
                     data['macros'] if 'macros' in data else None,
-                    data['modified_macros'] if 'modified_macros' in data else None,
                     self.macropad,
                     self.display,
                     self.controller
@@ -89,17 +88,10 @@ class MacroPadManager:
             if key_number != None:
 
                 if event.pressed and (
-                    not self.controller.locked or \
-                    (
-                        self.controller.is_lock_key(str(key_number)) and \
-                        encoder_down
-                    )
+                    not self.controller.locked or self.controller.is_lock_key(str(key_number))
                 ):
                     try:
-                        self.macros.execute(
-                            str(key_number),
-                            encoder_down
-                        )
+                        self.macros.execute(str(key_number))
                     except Exception as e:
                         print_exception(e, e, e.__traceback__)
 
@@ -110,15 +102,17 @@ class MacroPadManager:
         # volume up, negative/cc as volume down.
         if self.rotary_previous != rotary_current:
 
-            if (self.rotary_previous - rotary_current) > 0:
-                self.macros.execute(
-                    '-',
-                    encoder_down
-                )
+            counter_clockwise = (self.rotary_previous - rotary_current) > 0
+
+            # If the encoder is pressed down and turned,
+            # interpret it as a layer change.
+            if encoder_down:
+                self.macros.change_layer(not counter_clockwise)
+            
+            # Otherwise, treat it as +/- input depending on direction.
             else:
                 self.macros.execute(
-                    '+',
-                    encoder_down
+                    '-' if counter_clockwise else '+'
                 )
 
         # Save current position for next cycle.
@@ -129,7 +123,6 @@ class MacroPadManager:
         self,
         time_elapsed: float
     ):
-
         self.handle_inputs()
 
         if hasattr(self, 'leds'):

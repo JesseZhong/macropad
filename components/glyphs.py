@@ -1,3 +1,4 @@
+import traceback
 from adafruit_bitmap_font import bitmap_font
 import re
 
@@ -18,22 +19,14 @@ class Glyphs:
         self,
         text: str
     ):
-        def cache_unicode(
-            match: re.Match
-        ):
-            unicode = match.group(1)
+        if not self.font:
+            return text
 
-            try:
-                # Attempt to cache.
-                self.font.load_glyphs(unicode)
-            except TypeError as e:
-                print(e)
+        for char in text:
+            if '\uf000' <= char <= '\uffff':
+                try:
+                    self.font.load_glyphs(char)
+                except (TypeError, UnicodeError):
+                    traceback.print_exc()
 
-            return unicode
-
-        if self.font:
-            return re.sub(
-                '([\uf000-\uffff])',
-                cache_unicode,
-                text
-            )
+        return text

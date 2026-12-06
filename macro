@@ -54,12 +54,12 @@ def bake():
     return run_module('configuration.bakery')
 
 
-def publish():
-    # First, bake the config.
-
-    # Attempt to copy files over.
+def sync():
+    """
+        Syncs the code, only.
+    """
     pattern = re.compile(
-        r"^(((?!\.vscode|__pycache__|env|settings|configuration|__tests__).)*\.(py|pcf)|.*/config\.baked\.json)$"
+        r"^(((?!\.vscode|__pycache__|env|settings|configuration|__tests__).)*\.(py|pcf)|config\.baked\.json)$"
     )
     user = getpass.getuser()
     volume_path = (Path('/media') / user / 'CIRCUITPY').resolve()
@@ -93,9 +93,22 @@ def publish():
         print(f'Copied {file} to {target_file}.')
 
 
+def publish():
+    # Update the onboard libraries.
+    # NOTE: Add new libraries with `circup install <library_name>`
+    run_script('circup update')
+
+    # Bake the config.
+    bake()
+
+    # Attempt to copy files over.
+    sync()
+
+
 commands = {
     'test': test,
     'bake': bake,
+    'sync': sync,
     'publish': publish
 }
 
