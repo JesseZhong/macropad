@@ -1,27 +1,7 @@
 {
     "python.languageServer": "Pylance",
-    "python.linting.pylintEnabled": false,
     "python.analysis.diagnosticSeverityOverrides": {
         "reportMissingModuleSource": "none",
         "reportShadowedImports": "none"
-    },
-    "python.analysis.extraPaths": [
-        "/home/jesse/.vscode/extensions/wmerkens.vscode-circuitpython-v2-0.3.4/boards/0x239A/0x8108",
-        "/home/jesse/.vscode/extensions/wmerkens.vscode-circuitpython-v2-0.3.4/stubs",
-        "/home/jesse/.config/Code/User/globalStorage/wmerkens.vscode-circuitpython-v2/bundle/20260710/adafruit-circuitpython-bundle-py-20260710/lib"
-    ],
-    "circuitpython.board.version": null,
-    "circuitpython.board.vid": "0x239A",
-    "circuitpython.board.pid": "0x8108",
-    "files.associations": {
-        "*.runonsave": "json"
-    },
-    "emeraldwalk.runonsave": {
-        "commands": [
-            {
-                "match": "^(((?!settings|configuration|__tests__).)*\\.(py|pcf)|.*/config\\.baked\\.json)$",
-                "cmd": "mkdir -p /media/$(whoami)/CIRCUITPY/$(dirname ${relativeFile})/ && cp ${file} /media/$(whoami)/CIRCUITPY/$(dirname ${relativeFile})/"
-            }
-        ]
     }
 }

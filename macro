@@ -1,6 +1,10 @@
 #!/bin/env python3
 from subprocess import CalledProcessError, Popen
 from sys import argv, stderr, stdin, stdout
+from pathlib import Path
+from shutil import copy2
+import getpass
+import re
 
 def help():
     print('Dude please.')
@@ -32,6 +36,7 @@ def run_script(
         print(e)
         return False
 
+
 def run_module(
     module: str
 ):
@@ -39,46 +44,51 @@ def run_module(
     command = f'. env/bin/activate; {command}; deactivate'
     return run_script(command)
 
-def install():
-    script = """
-        # Activate the virtual environment.
-        . env/bin/activate
-
-        # Install packages for then environment.
-        pip3 install -r requirements
-
-        # Install the MacroPad helper library.
-        circup install adafruit_macropad
-
-        # Install the LED animation library.
-        circup install adafruit_led_animation
-
-        # Update existing bundles on the board.
-        circup update
-
-        # Bake the config.
-        ./bake-config
-
-        # Copy the code into the board.
-        # This is assuming your board is mounted on /media/
-        cp *.py components/*.py config.baked.json fonts/*.pcf /media/$(whoami)/CIRCUITPY/
-
-        # Deactivate environment.
-        deactivate
-    """
-    return run_script(script)
-
 
 def test():
     return run_module('unittest discover -p test_*.py')
 
+
 def bake():
     return run_module('configuration.bakery')
 
+
+def publish():
+    # First, bake the config.
+
+    # Attempt to copy files over.
+    pattern = re.compile(
+        r"^(((?!\.vscode|__pycache__|env|settings|configuration|__tests__).)*\.(py|pcf)|.*/config\.baked\.json)$"
+    )
+    user = getpass.getuser()
+    volume_path = (Path('/media') / user / 'CIRCUITPY').resolve()
+    script_path = Path(__file__).resolve()
+    src_path = script_path.parent
+
+    if not volume_path.is_dir():
+        raise FileNotFoundError('CIRCUITPY not found. Make sure it is mounted')
+
+    for file in src_path.rglob('*'):
+        # Ensure this script file isn't picked up.
+        if not file.is_file() or file == script_path:
+            continue
+
+        relative_path = file.relative_to(src_path).as_posix()
+        if pattern.match(relative_path):
+            target_path = volume_path / relative_path
+
+            # Create directories if they don't already exist.
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+
+            # Copy files over.
+            copy2(file, target_path)
+            print(f'Copied {file} to {relative_path}.')
+
+
 commands = {
-    'install': install,
     'test': test,
-    'bake': bake
+    'bake': bake,
+    'publish': publish
 }
 
 if command in commands:
