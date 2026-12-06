@@ -3,6 +3,7 @@ from subprocess import CalledProcessError, Popen
 from sys import argv, stderr, stdin, stdout
 from pathlib import Path
 from shutil import copy2
+from filecmp import cmp
 import getpass
 import re
 
@@ -73,16 +74,23 @@ def publish():
         if not file.is_file() or file == script_path:
             continue
 
+        # Ensure pattern match.
         relative_path = file.relative_to(src_path).as_posix()
-        if pattern.match(relative_path):
-            target_path = volume_path / relative_path
+        if not pattern.match(relative_path):
+            continue
 
-            # Create directories if they don't already exist.
-            target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_file = volume_path / relative_path
 
-            # Copy files over.
-            copy2(file, target_path)
-            print(f'Copied {file} to {relative_path}.')
+        # Skip existing, unchanged files.
+        if target_file.exists() and cmp(file, target_file, shallow=False):
+            continue
+
+        # Create directories if they don't already exist.
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Copy files over.
+        copy2(file, target_file)
+        print(f'Copied {file} to {target_file}.')
 
 
 commands = {
