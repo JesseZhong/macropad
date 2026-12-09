@@ -41,9 +41,7 @@ def run_script(
 def run_module(
     module: str
 ):
-    command = f'python3 -m {module}'
-    command = f'. env/bin/activate; {command}; deactivate'
-    return run_script(command)
+    return run_script(f'python3 -m {module}')
 
 
 def test():

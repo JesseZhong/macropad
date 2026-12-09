@@ -9,7 +9,7 @@ class Bakery:
     preserved_keys = [
         'orientation',
         'display',
-        'macros',
+        'keys',
         'leds'
     ]
 
@@ -78,7 +78,7 @@ class Bakery:
         or command keys with their actual settings.
         """
         leds = data['leds']
-        macros = data['macros'] if 'macros' in data else {}
+        keys = data['keys'] if 'keys' in data else {}
         library = data['library'] if 'library' in data else {}
         commands = library['commands'] if 'commands' in library else {}
         animations = library['animations'] if 'animations' in library else {}
@@ -86,17 +86,17 @@ class Bakery:
         if isinstance(leds, str) and leds in animations:
             data['leds'] = animations[leds]
 
-        for layer in macros:
-            for macro in layer.values():
-                if 'led' in macro:
-                    led = macro['led']
+        for layer in keys:
+            for key_settings in layer.values():
+                if 'leds' in key_settings:
+                    led = key_settings['leds']
                     if isinstance(led, str) and led in animations:
-                        macro['led'] = animations[led]
+                        key_settings['leds'] = animations[led]
 
-                if 'cmd' in macro:
-                    command = macro['cmd']
+                if 'cmd' in key_settings:
+                    command = key_settings['cmd']
                     if isinstance(command, str) and command in commands:
-                        macro['cmd'] = commands[command]
+                        key_settings['cmd'] = commands[command]
 
         return data
 

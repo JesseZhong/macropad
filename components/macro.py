@@ -20,7 +20,7 @@ class Macro:
         macropad: MacroPad,
         macro: Dict[str, str],
         display: Display,
-        controller: Controller
+        controller: Controller,
     ):
         # Localize the key name.
         key = macro['key'] if 'key' in macro else None
@@ -178,7 +178,8 @@ class Macros:
         data: List[Dict[str, Any]],
         macropad: MacroPad,
         display: Display,
-        controller: Controller
+        controller: Controller,
+        get_layer: Callable
     ):
         """
             Loads all of the user macros from the file.
@@ -191,25 +192,25 @@ class Macros:
                 Macro pad object used to handle user inputs and execute macros.
         """
         self.display = display
-        self.current_layer = 0
+        self.get_layer = get_layer
 
         # Import macros per layer.
         self.layers: List[Dict[str, Macro]] = [];
         for macros in data:
-            self.layers.append(self.process_data(
+            self.layers.append(self.process_layer(
                 macros,
                 macropad,
                 display,
-                controller
+                controller,
             ))
 
 
-    def process_data(
+    def process_layer(
         self,
         data: Dict[str, Any],
         macropad: MacroPad,
         display: Display,
-        controller: Controller
+        controller: Controller,
     ):
         result: Dict[str, Macro] = {}
 
@@ -221,7 +222,7 @@ class Macros:
                         macropad,
                         macro_config['cmd'],
                         display,
-                        controller
+                        controller,
                     )
 
         return result
@@ -236,24 +237,10 @@ class Macros:
             Execute the macro if it does.
         """
         if len(self.layers):
-            macros = self.layers[self.current_layer]
+            try:
+                macros = self.layers[self.get_layer]
 
-            if key in macros:
-                macros[key].execute()
-
-
-    def change_layer(
-        self,
-        next: bool
-    ):
-        """
-            Increment the current layer up or down depending on `next`.
-        """
-        self.current_layer = max(
-            0,
-            min(
-                len(self.layers) - 1,
-                self.current_layer + (1 if next else - 1)
-            )
-        )
-        self.display.write(f'Layer {self.current_layer}')
+                if key in macros:
+                    macros[key].execute()
+            except IndexError:
+                pass

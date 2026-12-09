@@ -27,10 +27,14 @@ class MacroPadManager:
             'rt',
             encoding='UTF-8'
         ) as file:
-
+            # Read from file.
             data: Dict = load(file)
+            self.max_layers = 0
+            self.current_layer = 0
 
             if data:
+                keys = data['keys'] if 'keys' in data else []
+                self.max_layers = len(keys)
 
                 # Load display settings.
                 self.display = Display(
@@ -40,7 +44,7 @@ class MacroPadManager:
 
                 # Load LED settings.
                 self.leds = LEDPixel(
-                    data['leds'] if 'leds' in data else None,
+                    keys,
                     self.macropad
                 )
 
@@ -51,10 +55,11 @@ class MacroPadManager:
 
                 # Load macros.
                 self.macros = Macros(
-                    data['macros'] if 'macros' in data else None,
+                    keys,
                     self.macropad,
                     self.display,
-                    self.controller
+                    self.controller,
+                    self.layer
                 )
 
         # Track the initial state of the rotary encoder.
@@ -117,6 +122,29 @@ class MacroPadManager:
 
         # Save current position for next cycle.
         self.rotary_previous = rotary_current
+
+
+
+    @property
+    def layer(self):
+        return self.current_layer
+
+
+    def change_layer(
+        self,
+        next: bool
+    ):
+        """
+            Increment the current layer up or down depending on `next`.
+        """
+        self.current_layer = max(
+            0,
+            min(
+                len(self.max_layers) - 1,
+                self.current_layer + (1 if next else - 1)
+            )
+        )
+        self.display.write(f'Layer {self.current_layer}')
 
 
     def update(

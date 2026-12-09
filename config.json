@@ -155,7 +155,7 @@
                 "message": "f{desktop} 5"
             },
             "display 6": {
-                "key": "F5",
+                "key": "F6",
                 "mods": [
                     "CONTROL",
                     "SHIFT"
