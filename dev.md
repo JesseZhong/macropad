@@ -6,9 +6,14 @@
 2. Check which port the pad is connected to with `ls /dev/ttyACM*`.
 3. Connect with `tio /dev/ttyACMx` where `x` is the prot number in `2.`
 
-> `screen` also works in place of `tio`, but not as user-friendly.
+> **NOTES**
+> - `screen` also works in place of `tio`, but not as user-friendly.
+> - If the code runs with no issues, nothing will print.
+>   - To open the REPL, you'll need to interrupt the code execution with `Ctrl + C`.
 
 For additional info, see https://learn.adafruit.com/welcome-to-circuitpython/advanced-serial-console-on-linux
+
+
 
 ## Environment
 ### Packages
