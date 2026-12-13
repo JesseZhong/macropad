@@ -115,7 +115,9 @@ class LEDAnimationTypes:
             pixels,
             pulse('speed', float, DEFAULT_SPEED),
             Colors.dim(color, brightness) if dim else color,
-            period=pulse('period', float, 5.0)
+            period=pulse('period', float, 5.0),
+            min_intensity=pulse('min intensity', float, 0),
+            max_intensity=pulse('max intensity', float, 1.0),
         )
 
 

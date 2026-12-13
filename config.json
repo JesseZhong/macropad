@@ -92,21 +92,24 @@
             },
             "breathing red": {
                 "type": "pulse",
-                "color": "red",
+                "color": "firebrick",
                 "period": 8.0,
-                "brightness": 0.4
+                "brightness": 0.8,
+                "min intensity": 0.4
             },
             "breathing white": {
                 "type": "pulse",
                 "color": "white",
                 "period": 8.0,
-                "brightness": 0.4
+                "brightness": 0.4,
+                "min intensity": 0.4
             },
             "breathing teal": {
                 "type": "pulse",
                 "color": "teal",
                 "period": 8.0,
-                "brightness": 0.4
+                "brightness": 0.8,
+                "min intensity": 0.4
             }
         },
         "commands": {
