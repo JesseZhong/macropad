@@ -36,6 +36,21 @@ class Colors:
             raise ValueError('Unknown color.')
 
 
+    @classmethod
+    def dim(
+        cls,
+        color,
+        level: float,
+    ):
+        """
+            Dim/darken a color by multiplying all values by a `level`.
+            This mimics adjusting the brightness level for an LED.
+            `level` is a number from `0` to `1`.
+            Note, this is mutually exclusive to dimming the board with pixels.brightness.
+        """
+        return tuple(int(c * level) for c in color)
+
+
     FUSCHIA = (255, 0, 255)
     MAROON = (128, 0, 0)
     DARK_RED = (139, 0, 0)

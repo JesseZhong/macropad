@@ -175,7 +175,7 @@ class Macros:
 
     def __init__(
         self,
-        data: List[Dict[str, Any]],
+        macropad_key_data: List[Dict[str, Any]],
         macropad: MacroPad,
         display: Display,
         controller: Controller,
@@ -196,7 +196,7 @@ class Macros:
 
         # Import macros per layer.
         self.layers: List[Dict[str, Macro]] = [];
-        for macros in data:
+        for macros in macropad_key_data:
             self.layers.append(self.process_layer(
                 macros,
                 macropad,
@@ -215,12 +215,12 @@ class Macros:
         result: Dict[str, Macro] = {}
 
         if data:
-            for macro_key, macro_config in data.items():
-                if 'cmd' in macro_config:
-                    result[macro_key] = Macro(
-                        macro_key,
+            for macropad_key, config in data.items():
+                if 'cmd' in config:
+                    result[macropad_key] = Macro(
+                        macropad_key,
                         macropad,
-                        macro_config['cmd'],
+                        config['cmd'],
                         display,
                         controller,
                     )

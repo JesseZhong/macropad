@@ -10,6 +10,7 @@ from components.controller import Controller
 from components.display import Display
 from components.macro import Macros
 from components.ledpixel import LEDPixel
+from supervisor import runtime 
 
 
 class MacroPadManager:
@@ -44,8 +45,10 @@ class MacroPadManager:
 
                 # Load LED settings.
                 self.leds = LEDPixel(
+                    data['leds'] if 'leds' in data else None,
                     keys,
-                    self.macropad
+                    self.macropad,
+                    self.layer
                 )
 
                 # Setup the controller.
@@ -151,10 +154,15 @@ class MacroPadManager:
         self,
         time_elapsed: float
     ):
-        self.handle_inputs()
+        # Don't handle or send inputs
+        # to the host machine if it isn't on.
+        # Note: The pad may still receive power without host being on.
+        host_connected = runtime.usb_connected
+        if host_connected:
+            self.handle_inputs()
 
         if hasattr(self, 'leds'):
-            self.leds.update_leds()
+            self.leds.update_leds(host_connected)
 
         if hasattr(self, 'display'):
             self.display.update(time_elapsed)

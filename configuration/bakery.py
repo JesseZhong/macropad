@@ -77,21 +77,21 @@ class Bakery:
         Replace and inline any LED animation
         or command keys with their actual settings.
         """
-        leds = data['leds']
+        leds = data['leds'] if 'leds' in data else None
         keys = data['keys'] if 'keys' in data else {}
         library = data['library'] if 'library' in data else {}
         commands = library['commands'] if 'commands' in library else {}
-        animations = library['animations'] if 'animations' in library else {}
+        led_settings = library['led settings'] if 'led settings' in library else {}
 
-        if isinstance(leds, str) and leds in animations:
-            data['leds'] = animations[leds]
+        if isinstance(leds, str) and leds in led_settings:
+            data['leds'] = led_settings[leds]
 
         for layer in keys:
             for key_settings in layer.values():
-                if 'leds' in key_settings:
-                    led = key_settings['leds']
-                    if isinstance(led, str) and led in animations:
-                        key_settings['leds'] = animations[led]
+                if 'led' in key_settings:
+                    led = key_settings['led']
+                    if isinstance(led, str) and led in led_settings:
+                        key_settings['led'] = led_settings[led]
 
                 if 'cmd' in key_settings:
                     command = key_settings['cmd']

@@ -1,86 +1,97 @@
 try:
-    from typing import Dict, Any, Callable
+    from typing import Dict, List, Any, Callable
 except ImportError:
     pass
 
 from adafruit_macropad import MacroPad
 from adafruit_led_animation.animation import Animation
-from adafruit_led_animation.animation.solid import Solid
-from components.ledanimation import LEDAnimation, DEFAULT_COLOR, DEFAULT_BRIGHTNESS
+from adafruit_led_animation.group import AnimationGroup
+from adafruit_led_animation.helper import PixelSubset
+from components.ledanimation import LEDAnimation, DEFAULT_BRIGHTNESS
 
-
-STARTING_ANIMATION_KEY = 'starting animation'
 
 class LEDPixel:
 
     def __init__(
         self,
-        data: Dict,
-        macropad: MacroPad
+        macropad_global_leds: Any,
+        macropad_key_data: Dict,
+        macropad: MacroPad,
+        get_layer: Callable
     ):
         self.macropad = macropad
+        self.get_layer = get_layer
+        self.brightness = DEFAULT_BRIGHTNESS
+        self.leds_on = True
 
         # Localize LEDs.
         self.pixels = self.macropad.pixels
 
-        self.animations: Dict[str, Animation] = {}
-        
-        # Load LED settings.
-        if data:
-                
-            self.brightness = data['brightness'] if 'brightness' in data else DEFAULT_BRIGHTNESS
-            self.pixels.brightness = self.brightness
+        # Check for board-wide settings.
+        # These take precedent over individual LED settings.
+        if isinstance(macropad_global_leds, dict):
+            self.board_animation = LEDAnimation.resolve(self.pixels, macropad_global_leds)
 
-            # Load animation configurations.
-            if 'animations' in data:
-                settings = data['animations']
+            # Set brightness if it's present.
+            self.brightness = macropad_global_leds['brightness']
 
-                for setting_name, setting in settings.items():
+        # If no board-wide settings are present, attempt to load
+        # individual LED settings.
+        elif macropad_key_data:
 
-                    # Safely get configuration values for an animation,
-                    # using defaults when no values are provided
-                    def get(
-                        field: str,
-                        cast: Callable[[Any], Any],
-                        default: Any
-                    ):
-                        return cast(setting[field]) \
-                            if field in setting \
-                            else default
+            # Setup pixel animation groups by layer.
+            # Only one group should be active at a time.
+            self.layered_animations: List[AnimationGroup] = []
 
-                    
-                    if 'type' in setting:
-                        anim_type = setting['type'].replace(' ', '_')
+            for layer in macropad_key_data:
 
-                        # Check if the animation type exists.
-                        types = LEDAnimation.__dict__
-                        if anim_type in types and callable(types[anim_type]):
+                # Setup list to aggregate animations so they can be grouped later.
+                animations: List[Animation] = []
 
-                            # Load the animation, using any user defined values.
-                            self.animations[setting_name] = types[anim_type](
-                                self.pixels,
-                                get
-                            )
+                for macropad_key, config in layer.items():
+                    if 'led' in config:
+                        try:
+                            # Create a subset of the board's pixel map with just the key's LED.
+                            index = int(macropad_key)
+                            pixel = PixelSubset(self.pixels, index, index + 1)
 
+                            # Only append if animation is valid and configured.
+                            animation = LEDAnimation.resolve(pixel, config['led'], dim=True)
+                            if animation:
+                                animations.append(animation)
+                        except ValueError:
+                            # Ignore non-numeric keys like `+` and `-`
+                            continue
 
-            # Set the starting, default animation.
-            # Otherwise use solid as default.
-            self.animation = self.animations[data[STARTING_ANIMATION_KEY]] \
-                if STARTING_ANIMATION_KEY in data and data[STARTING_ANIMATION_KEY] in self.animations \
-                else Solid(self.pixels, DEFAULT_COLOR)
+                # Load up all animations into a group so the can be controlled together.
+                self.layered_animations.append(AnimationGroup(*animations, sync=True) if len(animations) else None)
 
-        else:
-            self.pixels.fill(DEFAULT_COLOR)
-            self.brightness = DEFAULT_BRIGHTNESS
-            self.pixels.brightness = self.brightness
+        # Set the whole board's brightness level.
+        self.pixels.brightness = self.brightness
 
 
-    def update_leds(self):
+    def update_leds(
+        self,
+        host_connected: bool
+    ):
         """
             Update the animations for the LEDs.
         """
-        if hasattr(self, 'animation'):
-            self.animation.animate()
+        # Only illuminate if `on` state and host is connected.
+        self.pixels.brightness = self.brightness if self.leds_on and host_connected else 0
+
+        # Whole board animations always take precedent.
+        if hasattr(self, 'board_animation') and self.board_animation:
+            self.board_animation.animate()
+
+        # Checked for layered, individual LED animations.
+        elif hasattr(self, 'layered_animations') and self.layered_animations:
+            try:
+                group = self.layered_animations[self.get_layer]
+                if group:
+                    group.animate()
+            except IndexError:
+                pass
 
 
     @property
@@ -88,7 +99,7 @@ class LEDPixel:
         """
             Indicate if the LEDs are on or off.
         """
-        return self.pixels.brightness > 0
+        return self.leds_on
 
 
     @on.setter
@@ -99,11 +110,11 @@ class LEDPixel:
         """
             Set the LEDs on or off.
         """
-        self.pixels.brightness = 0 if value else self.brightness
+        self.leds_on = value
 
 
     def toggle(self):
         """
             Toggle the LEDs on or off.
         """
-        self.pixels.brightness = 0 if self.pixels.brightness > 0 else self.brightness
+        self.leds_on = not self.leds_on

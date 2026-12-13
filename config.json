@@ -4,44 +4,50 @@
         "title": "",
         "title_scale": 1
     },
-    "leds": "default",
     "keys": [
         {
             "0": {
-                "led": ""
+                "led": "breathing red"
             },
             "1": {
-                "led": ""
+                "led": "breathing teal"
             },
             "2": {
-                "led": ""
+                "led": "breathing red"
             },
             "3": {
-                "led": ""
+                "led": "breathing red"
             },
             "4": {
-                "led": ""
+                "led": "breathing white"
             },
             "5": {
-                "cmd": "lock"
+                "cmd": "lock",
+                "led":"breathing red"
             },
             "6": {
-                "cmd": "display 4"
+                "cmd": "display 4",
+                "led":"breathing white"
             },
             "7": {
-                "cmd": "display 5"
+                "cmd": "display 5",
+                "led":"breathing white"
             },
             "8": {
-                "cmd": "display 6"
+                "cmd": "display 6",
+                "led":"breathing white"
             },
             "9": {
-                "cmd": "display 1"
+                "cmd": "display 1",
+                "led":"breathing white"
             },
             "10": {
-                "cmd": "display 2"
+                "cmd": "display 2",
+                "led":"breathing white"
             },
             "11": {
-                "cmd": "display 3"
+                "cmd": "display 3",
+                "led":"breathing white"
             }
         },
         {
@@ -83,6 +89,24 @@
                 "type": "sparkle pulse",
                 "color": "cyan",
                 "min intensity": 0.4
+            },
+            "breathing red": {
+                "type": "pulse",
+                "color": "red",
+                "period": 8.0,
+                "brightness": 0.4
+            },
+            "breathing white": {
+                "type": "pulse",
+                "color": "white",
+                "period": 8.0,
+                "brightness": 0.4
+            },
+            "breathing teal": {
+                "type": "pulse",
+                "color": "teal",
+                "period": 8.0,
+                "brightness": 0.4
             }
         },
         "commands": {
